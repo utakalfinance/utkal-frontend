@@ -5,11 +5,9 @@ import {
   FileText,
   Users,
   FolderCheck,
-  CreditCard,
   PiggyBank,
   Bell,
   Image as ImageIcon,
-  UserCheck,
   User,
   LogOut,
   BookOpen,
@@ -95,7 +93,6 @@ export function AdminSidebar() {
           badgeColor: 'bg-amber-500 text-white font-black'
         },
         { label: 'Members', path: '/admin-dashboard/members', icon: Users },
-        { label: 'Profile Updates', path: '/admin-dashboard/profile-updates', icon: UserCheck },
         { label: 'Documents', path: '/admin-dashboard/documents', icon: FolderCheck },
       ],
     },
@@ -112,7 +109,6 @@ export function AdminSidebar() {
     {
       title: 'FINANCIAL SERVICES',
       items: [
-        { label: 'Payments', path: '/admin-dashboard/payments', icon: CreditCard },
         { label: 'Investor Management', path: '/admin-dashboard/investors', icon: TrendingUp },
       ],
     },

@@ -135,6 +135,21 @@ export function MemberDashboard() {
 
   const totalTransactionsCount = payments.length;
 
+  const isApprovedMember = membershipStatus === 'Active';
+
+  const realSharesCount = Number(
+    memberDetails?.numberOfShares ||
+    application?.membershipDetails?.numberOfShares ||
+    (isApprovedMember ? 10 : 0)
+  );
+
+  const realShareCapital = Number(
+    memberDetails?.shareCapital ||
+    application?.membershipDetails?.totalContribution ||
+    application?.membershipDetails?.membershipAmount ||
+    (verifiedPaymentsSum > 0 ? verifiedPaymentsSum : (isApprovedMember ? 200 : 0))
+  );
+
   const formatCurrency = (val) => `₹${Number(val || 0).toLocaleString('en-IN')}`;
   const formatDate = (dateStr) => {
     if (!dateStr) return '—';
@@ -176,6 +191,62 @@ export function MemberDashboard() {
   };
 
   const loanBadge = getLoanStatusBadge(rawLoanStatus);
+
+  // Dynamic Priority Alerts based on real member state (no dummy alerts)
+  const priorityAlerts = [];
+
+  if (isCorrectionRequired) {
+    priorityAlerts.push({
+      id: 'alert-correction',
+      title: 'Correction Requested',
+      message: application?.rejectionReason || 'Document clarification requested by administration. Please update your KYC documents.',
+      icon: AlertCircle,
+      iconColor: 'text-rose-600',
+      boxClass: 'bg-rose-50/80 border-rose-200 text-rose-900',
+    });
+  }
+
+  if (hasActiveLoan) {
+    priorityAlerts.push({
+      id: 'alert-active-loan',
+      title: 'Active Credit Facility',
+      message: `Disbursed Principal: ${formatCurrency(activeLoanAmount)}. Remaining balance: ${formatCurrency(remainingLoanBalance)}.`,
+      icon: Wallet,
+      iconColor: 'text-emerald-600',
+      boxClass: 'bg-emerald-50/80 border-emerald-200 text-emerald-900',
+    });
+  } else if (hasLoanApplied) {
+    priorityAlerts.push({
+      id: 'alert-loan-applied',
+      title: `Loan: ${loanBadge.text}`,
+      message: `Application ${loanOverview?.latestApplication?.applicationId || ''} is in the verification pipeline.`,
+      icon: Clock,
+      iconColor: 'text-blue-600',
+      boxClass: 'bg-blue-50/80 border-blue-200 text-blue-900',
+    });
+  }
+
+  if (isApprovedMember) {
+    priorityAlerts.push({
+      id: 'alert-membership',
+      title: 'Statutory Membership Active',
+      message: `Member ID: ${memberId}. ${realSharesCount > 0 ? `${realSharesCount} statutory shares credited.` : 'Statutory membership verified.'}`,
+      icon: BadgeCheck,
+      iconColor: 'text-blue-700',
+      boxClass: 'bg-blue-50/70 border-blue-100 text-blue-900',
+    });
+  }
+
+  if (payments.length > 0 && payments[0]?.status === 'Paid') {
+    priorityAlerts.push({
+      id: 'alert-payment-cleared',
+      title: 'Payment Credited',
+      message: `Latest payment of ${formatCurrency(payments[0].amount)} (${payments[0].purpose || 'Membership Contribution'}) is officially cleared.`,
+      icon: CheckCircle2,
+      iconColor: 'text-emerald-700',
+      boxClass: 'bg-emerald-50/60 border-emerald-100 text-emerald-900',
+    });
+  }
 
   return (
     <div className="space-y-6 sm:space-y-7 pb-10">
@@ -339,7 +410,9 @@ export function MemberDashboard() {
                 {loanBadge.text}
               </span>
               <span className="text-[10px] text-slate-500 block mt-1 truncate">
-                {loanOverview?.latestApplication?.applicationId || 'Introductory: ₹10,000'}
+                {hasLoanApplied
+                  ? (loanOverview?.latestApplication?.applicationId || 'Application on file')
+                  : 'No active application'}
               </span>
             </div>
           </div>
@@ -385,7 +458,9 @@ export function MemberDashboard() {
               <span className="text-[10px] text-slate-500 block mt-0.5 truncate">
                 {hasActiveLoan && nextEmiAmount > 0
                   ? `Amount: ${formatCurrency(nextEmiAmount)}`
-                  : 'Subject to disbursement'}
+                  : hasActiveLoan
+                  ? 'Awaiting schedule'
+                  : 'No dues scheduled'}
               </span>
             </div>
           </div>
@@ -405,7 +480,7 @@ export function MemberDashboard() {
                 {hasActiveLoan ? formatCurrency(remainingLoanBalance) : '₹0'}
               </div>
               <span className="text-[10px] text-slate-500 block mt-0.5 truncate">
-                {hasActiveLoan ? 'Remaining Principal' : '₹0 Dues (Clean)'}
+                {hasActiveLoan ? 'Remaining Principal' : 'No outstanding dues'}
               </span>
             </div>
           </div>
@@ -541,7 +616,7 @@ export function MemberDashboard() {
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs font-black text-blue-700 bg-white px-2.5 py-0.5 rounded-lg border border-slate-200 shadow-2xs">
-                  {loanOverview?.latestApplication?.applicationId || 'LOAN-2026'}
+                  {loanOverview?.latestApplication?.applicationId || 'Application on file'}
                 </span>
                 <span
                   className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${loanBadge.color}`}
@@ -550,7 +625,7 @@ export function MemberDashboard() {
                 </span>
               </div>
               <h4 className="text-sm font-black text-slate-900">
-                First Member Term Loan (₹10,000) Application in Progress
+                {loanOverview?.latestApplication?.loanProductName || 'Member Loan'}{loanOverview?.latestApplication?.requestedAmount ? ` (${formatCurrency(loanOverview.latestApplication.requestedAmount)})` : ''} Application in Progress
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
                 Your loan application is progressing through our two-tier verification workflow: District Admin on-ground review followed by Super Admin sanction.
@@ -587,10 +662,10 @@ export function MemberDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MemberStatCard
             title="Statutory Share Capital"
-            value="₹200"
+            value={formatCurrency(realShareCapital)}
             icon={Coins}
             iconColor="text-blue-700 bg-blue-50 border-blue-200/60"
-            subtitle="Equity Class (10 Shares)"
+            subtitle={realSharesCount > 0 ? `Equity Class (${realSharesCount} Shares)` : 'No shares allotted yet'}
           />
 
           <MemberStatCard
@@ -693,37 +768,26 @@ export function MemberDashboard() {
           </div>
 
           <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-3">
-            {/* Membership notification */}
-            <div className="p-3.5 bg-blue-50/70 rounded-xl border border-blue-100 text-xs text-blue-900 space-y-1">
-              <div className="flex items-center gap-1.5 font-bold">
-                <BadgeCheck className="w-4 h-4 text-blue-700" />
-                <span>Membership Active</span>
-              </div>
-              <p className="text-[11px] text-blue-800 leading-relaxed">
-                Your statutory membership ({memberId}) is officially approved. 10 shares are credited to your account.
-              </p>
-            </div>
-
-            {/* Loan status alert */}
-            {hasLoanApplied ? (
-              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-800 space-y-1">
-                <div className="flex items-center gap-1.5 font-bold text-blue-700">
-                  <Clock className="w-4 h-4" />
-                  <span>Loan: {loanBadge.text}</span>
-                </div>
-                <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Application {loanOverview?.latestApplication?.applicationId} is registered under the approved credit pipeline.
-                </p>
-              </div>
+            {priorityAlerts.length > 0 ? (
+              priorityAlerts.slice(0, 3).map((alert) => {
+                const AlertIcon = alert.icon;
+                return (
+                  <div key={alert.id} className={`p-3.5 rounded-xl border text-xs space-y-1 ${alert.boxClass}`}>
+                    <div className="flex items-center gap-1.5 font-bold">
+                      <AlertIcon className={`w-4 h-4 ${alert.iconColor}`} />
+                      <span>{alert.title}</span>
+                    </div>
+                    <p className="text-[11px] opacity-90 leading-relaxed">
+                      {alert.message}
+                    </p>
+                  </div>
+                );
+              })
             ) : (
-              <div className="p-3.5 bg-emerald-50/70 rounded-xl border border-emerald-100 text-xs text-emerald-900 space-y-1">
-                <div className="flex items-center gap-1.5 font-bold">
-                  <Sparkles className="w-4 h-4 text-emerald-700" />
-                  <span>First Loan Pre-Approved</span>
-                </div>
-                <p className="text-[11px] text-emerald-800 leading-relaxed">
-                  You are eligible to apply for ₹10,000 introductory loan facility anytime.
-                </p>
+              <div className="py-6 text-center text-slate-400">
+                <Sparkles className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                <p className="text-xs font-semibold text-slate-600">No active alerts</p>
+                <p className="text-[11px] text-slate-400">All compliance and credit items are up to date.</p>
               </div>
             )}
           </div>

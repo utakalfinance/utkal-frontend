@@ -345,16 +345,29 @@ export function Documents() {
       );
 
     let matchesFilter = true;
-    if (statusFilter === 'PENDING_VERIFICATION') {
+    if (statusFilter === 'UPLOADED') {
+      matchesFilter = appDocs.length > 0;
+    } else if (statusFilter === 'PENDING_VERIFICATION') {
       matchesFilter = appDocs.some((d) => d.verificationStatus === 'Pending Verification');
     } else if (statusFilter === 'VERIFIED') {
-      matchesFilter = appDocs.length > 0 && appDocs.every((d) => d.verificationStatus === 'Verified');
+      matchesFilter = appDocs.some((d) => d.verificationStatus === 'Verified');
     } else if (statusFilter === 'NOT_UPLOADED') {
       matchesFilter = appDocs.length === 0;
     }
 
     return matchesSearch && matchesFilter;
   });
+
+  const getFilteredDocsForApp = (app) => {
+    const docs = getApplicantDocuments(app);
+    if (statusFilter === 'PENDING_VERIFICATION') {
+      return docs.filter((d) => d.verificationStatus === 'Pending Verification');
+    }
+    if (statusFilter === 'VERIFIED') {
+      return docs.filter((d) => d.verificationStatus === 'Verified');
+    }
+    return docs;
+  };
 
   // Calculate real metric counts
   const totalAppsCount = applicationsWithDocs.length;
@@ -372,7 +385,7 @@ export function Documents() {
   // Flattened array for table view option
   const allFlattenedDocs = [];
   filteredApplications.forEach((app) => {
-    const docs = getApplicantDocuments(app);
+    const docs = getFilteredDocsForApp(app);
     if (docs.length === 0) {
       allFlattenedDocs.push({
         id: `${app._id}-none`,
@@ -447,11 +460,21 @@ export function Documents() {
         </div>
       </div>
 
-      {/* METRIC COUNTERS */}
+      {/* METRIC COUNTERS (CLICKABLE FILTER CARDS) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex items-center justify-between">
+        <div
+          onClick={() => setStatusFilter('ALL')}
+          className={`bg-white rounded-2xl border p-5 shadow-2xs flex items-center justify-between cursor-pointer select-none transition-all hover:-translate-y-0.5 hover:shadow-md ${
+            statusFilter === 'ALL'
+              ? 'border-slate-400 ring-2 ring-slate-800 shadow-md bg-slate-50/40'
+              : 'border-slate-200/90'
+          }`}
+        >
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Applicants</p>
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+              <span>Total Applicants</span>
+              {statusFilter === 'ALL' && <span className="w-2 h-2 rounded-full bg-slate-800 animate-pulse" />}
+            </p>
             <h3 className="text-2xl font-black text-slate-900 mt-1">{loading ? '...' : totalAppsCount}</h3>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center border border-blue-100">
@@ -459,9 +482,19 @@ export function Documents() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex items-center justify-between">
+        <div
+          onClick={() => setStatusFilter('UPLOADED')}
+          className={`bg-white rounded-2xl border p-5 shadow-2xs flex items-center justify-between cursor-pointer select-none transition-all hover:-translate-y-0.5 hover:shadow-md ${
+            statusFilter === 'UPLOADED'
+              ? 'border-blue-400 ring-2 ring-blue-600 shadow-md bg-blue-50/30'
+              : 'border-slate-200/90'
+          }`}
+        >
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Uploaded Documents</p>
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+              <span>Uploaded Documents</span>
+              {statusFilter === 'UPLOADED' && <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />}
+            </p>
             <h3 className="text-2xl font-black text-blue-700 mt-1">{loading ? '...' : totalDocsCount}</h3>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center border border-indigo-100">
@@ -469,9 +502,19 @@ export function Documents() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex items-center justify-between">
+        <div
+          onClick={() => setStatusFilter('PENDING_VERIFICATION')}
+          className={`bg-white rounded-2xl border p-5 shadow-2xs flex items-center justify-between cursor-pointer select-none transition-all hover:-translate-y-0.5 hover:shadow-md ${
+            statusFilter === 'PENDING_VERIFICATION'
+              ? 'border-amber-400 ring-2 ring-amber-500 shadow-md bg-amber-50/30'
+              : 'border-slate-200/90'
+          }`}
+        >
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pending Verification</p>
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+              <span>Pending Verification</span>
+              {statusFilter === 'PENDING_VERIFICATION' && <span className="w-2 h-2 rounded-full bg-amber-600 animate-pulse" />}
+            </p>
             <h3 className="text-2xl font-black text-amber-700 mt-1">{loading ? '...' : totalPendingDocs}</h3>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-100">
@@ -479,9 +522,19 @@ export function Documents() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex items-center justify-between">
+        <div
+          onClick={() => setStatusFilter('VERIFIED')}
+          className={`bg-white rounded-2xl border p-5 shadow-2xs flex items-center justify-between cursor-pointer select-none transition-all hover:-translate-y-0.5 hover:shadow-md ${
+            statusFilter === 'VERIFIED'
+              ? 'border-emerald-400 ring-2 ring-emerald-500 shadow-md bg-emerald-50/30'
+              : 'border-slate-200/90'
+          }`}
+        >
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Verified Documents</p>
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+              <span>Verified Documents</span>
+              {statusFilter === 'VERIFIED' && <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />}
+            </p>
             <h3 className="text-2xl font-black text-emerald-700 mt-1">{loading ? '...' : totalVerifiedDocs}</h3>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-100">
@@ -514,8 +567,9 @@ export function Documents() {
               className="bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs rounded-xl px-3.5 py-2 focus:outline-none focus:border-blue-600"
             >
               <option value="ALL">All Applicants</option>
+              <option value="UPLOADED">Has Uploaded Documents</option>
               <option value="PENDING_VERIFICATION">Has Pending Verification</option>
-              <option value="VERIFIED">All Documents Verified</option>
+              <option value="VERIFIED">Verified Documents</option>
               <option value="NOT_UPLOADED">No Documents Uploaded</option>
             </select>
           </div>
@@ -551,7 +605,7 @@ export function Documents() {
           <div className="space-y-6 pt-2">
             {filteredApplications.length > 0 ? (
               filteredApplications.map((app) => {
-                const docs = getApplicantDocuments(app);
+                const docs = getFilteredDocsForApp(app);
                 const submittedFormatted = app.submittedAt
                   ? new Date(app.submittedAt).toLocaleDateString('en-GB', {
                       day: '2-digit',

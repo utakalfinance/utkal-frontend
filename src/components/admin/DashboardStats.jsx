@@ -75,7 +75,7 @@ export function DashboardStats({ activeFilter = 'ALL', onSelectFilter }) {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-6">
       {stats.map((item) => {
         const Icon = item.icon;
         const isActive = activeFilter === item.id;

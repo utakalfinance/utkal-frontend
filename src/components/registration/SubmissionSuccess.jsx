@@ -40,37 +40,39 @@ export function SubmissionSuccess({ referenceNo, formData = {}, onReset }) {
   const payment = formData.payment || {};
 
   // 1. Dynamic Personal Details
-  const title = personal.title || 'Mr.';
-  const firstName = personal.firstName || 'Sarthak';
+  const title = personal.title || '';
+  const firstName = personal.firstName || '';
   const middleName = personal.middleName ? personal.middleName.trim() + ' ' : '';
-  const lastName = personal.lastName || 'Kumar Das';
-  const fullName = personal.fullName || `${title} ${firstName} ${middleName}${lastName}`.trim();
+  const lastName = personal.lastName || '';
+  const fullName = personal.fullName || `${title} ${firstName} ${middleName}${lastName}`.trim() || '—';
 
-  const relPrefix = personal.relationshipPrefix || 'S/o.';
-  const fatherName = personal.fatherLegalName || personal.fatherName || 'Bipin Bihari Das';
-  const fatherGuardianStr = `${relPrefix} ${fatherName}`.replace(' (Son of)', '').replace(' (Daughter of)', '').replace(' (Wife of)', '').replace(' (Care of)', '');
+  const relPrefix = personal.relationshipPrefix || '';
+  const fatherName = personal.fatherLegalName || personal.fatherName || '';
+  const fatherGuardianStr = fatherName
+    ? `${relPrefix ? relPrefix + ' ' : ''}${fatherName}`.replace(' (Son of)', '').replace(' (Daughter of)', '').replace(' (Wife of)', '').replace(' (Care of)', '').trim()
+    : '—';
 
-  const dob = personal.dob || '1996-06-20';
-  const age = personal.age || '30';
-  const gender = personal.gender || 'Male';
-  const marital = personal.maritalStatus || 'Married';
-  const religion = personal.religion || 'Hindu';
-  const category = personal.category || 'General';
-  const education = personal.education || 'Graduate / P.G.';
-  const occupation = personal.occupation || 'Business';
+  const dob = personal.dob || '—';
+  const age = personal.age || '—';
+  const gender = personal.gender || '—';
+  const marital = personal.maritalStatus || '—';
+  const religion = personal.religion || '—';
+  const category = personal.category || '—';
+  const education = personal.education || '—';
+  const occupation = personal.occupation || '—';
 
   // 2. Dynamic Contact & Address
-  const rawMobile = account.mobile || address.mobile || personal.mobile || '9861374251';
-  const mobile = rawMobile.startsWith('+91') ? rawMobile : `+91 ${rawMobile}`;
-  const altMobile = account.alternateMobile || address.alternateMobile || '+91 9437112233';
-  const email = account.email || address.email || 'applicant.314214@utkalfinance.com';
-  const pan = personal.pan || documents.docRefNo || 'ABCDE1234F';
+  const rawMobile = account.mobile || address.mobile || personal.mobile || '';
+  const mobile = rawMobile ? (rawMobile.startsWith('+91') ? rawMobile : `+91 ${rawMobile}`) : '—';
+  const altMobile = account.alternateMobile || address.alternateMobile || '—';
+  const email = account.email || address.email || '—';
+  const pan = personal.pan || documents.docRefNo || '—';
 
-  const resAddr1 = [address.address1, address.address2, address.villageTown].filter(Boolean).join(', ') || 'Plot 214, Sector A, Saheed Nagar';
-  const resTaluka = address.villageTown || 'Bhubaneswar';
-  const resDistrict = address.district || 'Khurda';
-  const resState = address.state || 'Odisha';
-  const resPincode = address.pincode || '751007';
+  const resAddr1 = [address.address1, address.address2, address.villageTown].filter(Boolean).join(', ') || '—';
+  const resTaluka = address.villageTown || '—';
+  const resDistrict = address.district || '—';
+  const resState = address.state || '—';
+  const resPincode = address.pincode || '—';
 
   const commAddr1 = address.sameAsResidential || !address.commAddress1
     ? resAddr1
@@ -80,17 +82,17 @@ export function SubmissionSuccess({ referenceNo, formData = {}, onReset }) {
   const commPincode = address.sameAsResidential || !address.commPincode ? resPincode : address.commPincode;
 
   // 3. Dynamic IDs & Allocation
-  const memberId = account.memberId || 'UF-2026-6726';
-  const empId = account.empId || 'EMP-2026-6099';
-  const refId = referenceNo || 'APP-2026-2931';
-  const branchName = account.registeredBranch || account.branch || 'Bhubaneswar HQ (Nayapalli, IRC Village)';
-  const introducerName = account.introducer || account.agent || 'Pradeep Kumar Jena';
+  const memberId = account.memberId || 'Pending Generation';
+  const empId = account.empId || 'Pending Generation';
+  const refId = referenceNo || '—';
+  const branchName = account.registeredBranch || account.assignedBranch || account.branch || '—';
+  const introducerName = account.introducer || account.agent || account.agentCode || account.referralCode || '—';
 
   // 4. Dynamic Nominee
-  const nomineeName = nominee.fullName || (nominee.firstName ? `${nominee.title ? nominee.title + ' ' : ''}${nominee.firstName} ${nominee.lastName || ''}`.trim() : 'Mrs. Sunita Das');
-  const nomineeRel = nominee.relationship || 'Spouse / Wife';
-  const nomineeDob = nominee.dob || '1998-04-15';
-  const nomineeAddr = nominee.sameAsApplicant || !nominee.address ? 'Same as Applicant Address' : nominee.address;
+  const nomineeName = nominee.fullName || (nominee.firstName ? `${nominee.title ? nominee.title + ' ' : ''}${nominee.firstName} ${nominee.lastName || ''}`.trim() : '—');
+  const nomineeRel = nominee.relationship || '—';
+  const nomineeDob = nominee.dob || '—';
+  const nomineeAddr = nominee.sameAsApplicant ? 'Same as Applicant Address' : (nominee.address || '—');
 
   // 5. Dynamic Equity & Shares
   const numShares = shares.numberOfShares ? parseInt(shares.numberOfShares, 10) : 10;
@@ -100,13 +102,13 @@ export function SubmissionSuccess({ referenceNo, formData = {}, onReset }) {
   const totalPaidVal = totalShareVal + processingFee;
 
   // 6. Dynamic Witnesses
-  const w1Name = witness.witness1Name || 'Rajesh Kumar Swain';
-  const w1Mobile = witness.witness1Mobile ? (witness.witness1Mobile.startsWith('+91') ? witness.witness1Mobile : `+91 ${witness.witness1Mobile}`) : '+91 9861001122';
-  const w1Address = witness.witness1Address || 'Bhubaneswar, Odisha';
+  const w1Name = witness.witness1Name || '—';
+  const w1Mobile = witness.witness1Mobile ? (witness.witness1Mobile.startsWith('+91') ? witness.witness1Mobile : `+91 ${witness.witness1Mobile}`) : '—';
+  const w1Address = witness.witness1Address || '—';
 
-  const w2Name = witness.witness2Name || 'Manas Ranjan Rout';
-  const w2Mobile = witness.witness2Mobile ? (witness.witness2Mobile.startsWith('+91') ? witness.witness2Mobile : `+91 ${witness.witness2Mobile}`) : '+91 9437889900';
-  const w2Address = witness.witness2Address || 'Cuttack, Odisha';
+  const w2Name = witness.witness2Name || '—';
+  const w2Mobile = witness.witness2Mobile ? (witness.witness2Mobile.startsWith('+91') ? witness.witness2Mobile : `+91 ${witness.witness2Mobile}`) : '—';
+  const w2Address = witness.witness2Address || '—';
 
   // 7. Dynamic Declaration & Payment Clearance
   const sigName = declaration.signatureName || fullName;

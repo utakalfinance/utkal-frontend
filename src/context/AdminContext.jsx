@@ -688,8 +688,8 @@ export const AdminProvider = ({ children }) => {
     const freshPayments = getPayments(updatedApps);
     setPayments(freshPayments);
 
-    // Refresh data in background without blocking the UI approval modal
-    refreshData().catch((err) => console.warn('Background refresh error:', err?.message));
+    // Force-refresh live members, applications, and payments immediately so cards match
+    await refreshData(true).catch((err) => console.warn('Background refresh error:', err?.message));
     window.dispatchEvent(new Event('storage'));
     return apiResult;
   };
@@ -725,7 +725,7 @@ export const AdminProvider = ({ children }) => {
     );
 
     const storageResult = storageUpdateApplicationRecord(target?.id || idOrMongoId, updatedData);
-    await refreshData();
+    await refreshData(true);
     return apiResult || { success: true, application: storageResult };
   };
 
@@ -742,8 +742,8 @@ export const AdminProvider = ({ children }) => {
       prev.filter((app) => app._id !== mongoId && app.id !== idOrMongoId && app.applicationId !== idOrMongoId)
     );
 
-    // Refresh remaining state in background
-    refreshData().catch((err) => console.warn('Background refresh error after deletion:', err?.message));
+    // Refresh remaining state immediately
+    await refreshData(true).catch((err) => console.warn('Background refresh error after deletion:', err?.message));
     return apiResult;
   };
 
@@ -754,7 +754,7 @@ export const AdminProvider = ({ children }) => {
       console.warn('API member status update failed:', err.message);
     }
     storageUpdateMemberStatus(id, newStatus);
-    await refreshData();
+    await refreshData(true);
   };
 
   const resendCredentials = async (idOrMongoId) => {
@@ -763,7 +763,7 @@ export const AdminProvider = ({ children }) => {
     );
     const mongoId = target?._id || idOrMongoId;
     const apiResult = await resendCredentialsApi(mongoId);
-    await refreshData();
+    await refreshData(true);
     return apiResult;
   };
 

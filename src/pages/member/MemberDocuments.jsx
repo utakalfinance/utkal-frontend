@@ -102,7 +102,7 @@ export function MemberDocuments() {
     {
       id: 'receipt',
       title: 'Share Capital Payment Receipt',
-      desc: 'IndusInd Bank QR ₹200 share contribution receipt',
+      desc: 'Membership share contribution receipt',
       category: 'Financial Ledger',
       fileUrl: docs.paymentReceiptUrl || '',
       status: docs.paymentReceiptUrl || isApproved ? 'Verified' : 'Pending',

@@ -28,6 +28,82 @@ export function StepReview({ formData = {}, onGoToStep, onSubmit, onPaymentChang
   const witness = formData.witness || {};
   const declaration = formData.declaration || {};
 
+  const fullName = [personal.title, personal.firstName, personal.middleName, personal.lastName]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+
+  const personalDobAge = personal.dob
+    ? `${personal.dob}${personal.age ? ` (${personal.age} Years)` : ''}`
+    : personal.age
+    ? `${personal.age} Years`
+    : '—';
+
+  const hasPermanentAddress = Boolean(
+    address.address1 || address.address2 || address.villageTown || address.district || address.pincode
+  );
+  const permanentAddressText = hasPermanentAddress
+    ? [
+        [address.address1, address.address2, address.villageTown, address.district, address.state]
+          .filter(Boolean)
+          .join(', '),
+        address.pincode,
+      ]
+        .filter(Boolean)
+        .join(' - ')
+    : '—';
+
+  const hasCommAddress = Boolean(
+    address.commAddress1 || address.commAddress2 || address.commVillageTown || address.commDistrict || address.commPincode
+  );
+  const communicationAddressText =
+    address.sameAsResidential !== false
+      ? hasPermanentAddress
+        ? 'Same as Permanent Residential Address'
+        : '—'
+      : hasCommAddress
+      ? [
+          [address.commAddress1, address.commAddress2, address.commVillageTown, address.commDistrict, address.commState]
+            .filter(Boolean)
+            .join(', '),
+          address.commPincode,
+        ]
+          .filter(Boolean)
+          .join(' - ')
+      : '—';
+
+  const nomineeNameText = [
+    nominee.title,
+    nominee.firstName,
+    nominee.lastName || (!nominee.firstName ? nominee.fullName : ''),
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+
+  const nomineeDisplay =
+    nomineeNameText || nominee.relationship
+      ? `${nomineeNameText || '—'}${nominee.relationship ? ` (${nominee.relationship})` : ''}`
+      : '—';
+
+  const nomineeDobAge = nominee.dob
+    ? `${nominee.dob}${nominee.age ? ` (${nominee.age} Yrs)` : ''}`
+    : nominee.age
+    ? `${nominee.age} Yrs`
+    : '—';
+
+  const uploadedDocsCount = [
+    documents.idProofFile,
+    documents.addressProofFile,
+    documents.photoFile,
+    documents.signatureFile,
+    documents.doc3_eduCert,
+    documents.doc4_birthCert,
+    documents.doc5_utility,
+  ].filter(Boolean).length;
+
+  const hasPrimaryIdProof = Boolean(documents.idProofFile || documents.idProofNumber);
+
   const handlePaymentDataChange = (key, val) => {
     setPaymentData((prev) => {
       const updated = {
@@ -105,9 +181,7 @@ export function StepReview({ formData = {}, onGoToStep, onSubmit, onPaymentChang
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
               <div>
                 <span className="text-slate-400 block text-[11px]">Full Name:</span>
-                <span className="font-bold text-slate-800">
-                  {personal.title} {personal.firstName} {personal.middleName} {personal.lastName}
-                </span>
+                <span className="font-bold text-slate-800">{fullName || '—'}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Father / Guardian:</span>
@@ -115,19 +189,23 @@ export function StepReview({ formData = {}, onGoToStep, onSubmit, onPaymentChang
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Date of Birth / Age:</span>
-                <span className="font-semibold text-slate-800">{personal.dob} ({personal.age} Years)</span>
+                <span className="font-semibold text-slate-800">{personalDobAge}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Gender / Status:</span>
-                <span className="font-semibold text-slate-800">{personal.gender} • {personal.maritalStatus}</span>
+                <span className="font-semibold text-slate-800">
+                  {[personal.gender, personal.maritalStatus].filter(Boolean).join(' • ') || '—'}
+                </span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Education / Occupation:</span>
-                <span className="font-semibold text-slate-800">{personal.education} • {personal.occupation}</span>
+                <span className="font-semibold text-slate-800">
+                  {[personal.education, personal.occupation].filter(Boolean).join(' • ') || '—'}
+                </span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[11px]">Religion / Category:</span>
-                <span className="font-semibold text-slate-800">{personal.religion} ({personal.category})</span>
+                <span className="text-slate-400 block text-[11px]">Category:</span>
+                <span className="font-semibold text-slate-800">{personal.category || '—'}</span>
               </div>
             </div>
           </div>
@@ -152,17 +230,11 @@ export function StepReview({ formData = {}, onGoToStep, onSubmit, onPaymentChang
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-slate-400 block text-[11px]">Permanent Address:</span>
-                <span className="font-semibold text-slate-800">
-                  {address.address1}, {address.address2 ? `${address.address2}, ` : ''}{address.villageTown}, {address.district}, {address.state} - {address.pincode}
-                </span>
+                <span className="font-semibold text-slate-800">{permanentAddressText}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Communication Address:</span>
-                <span className="font-semibold text-slate-800">
-                  {address.sameAsResidential !== false
-                    ? 'Same as Permanent Residential Address'
-                    : `${address.commAddress1}, ${address.commDistrict}, ${address.commState} - ${address.commPincode}`}
-                </span>
+                <span className="font-semibold text-slate-800">{communicationAddressText}</span>
               </div>
             </div>
           </div>
@@ -187,15 +259,19 @@ export function StepReview({ formData = {}, onGoToStep, onSubmit, onPaymentChang
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <span className="text-slate-400 block text-[11px]">EMP ID / Member ID:</span>
-                <span className="font-bold text-slate-800">{account.empId || 'EMP-2026-8529'} • {account.membershipId || 'UF-2026-4271'}</span>
+                <span className="font-bold text-slate-800">
+                  {[account.empId, account.membershipId].filter(Boolean).join(' • ') || '—'}
+                </span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Assigned Branch:</span>
-                <span className="font-bold text-blue-700">{account.assignedBranch || 'Bhubaneswar HQ (Nayapalli, Khurda)'}</span>
+                <span className="font-bold text-blue-700">{account.assignedBranch || '—'}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Agent Referral Code:</span>
-                <span className="font-semibold text-slate-800">{account.agentCode || 'Direct Application'}</span>
+                <span className="font-semibold text-slate-800">
+                  {account.agentCode || account.referralCode || '—'}
+                </span>
               </div>
             </div>
           </div>
@@ -220,17 +296,15 @@ export function StepReview({ formData = {}, onGoToStep, onSubmit, onPaymentChang
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <span className="text-slate-400 block text-[11px]">Nominee Name:</span>
-                <span className="font-bold text-slate-800">
-                  {nominee.title} {nominee.firstName} {nominee.lastName || nominee.fullName} ({nominee.relationship})
-                </span>
+                <span className="font-bold text-slate-800">{nomineeDisplay}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Date of Birth / Age:</span>
-                <span className="font-semibold text-slate-800">{nominee.dob} ({nominee.age || '32'} Yrs)</span>
+                <span className="font-semibold text-slate-800">{nomineeDobAge}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Nominee ID Details:</span>
-                <span className="font-semibold text-slate-800">{nominee.identityDetails || 'Aadhaar Verified'}</span>
+                <span className="font-semibold text-slate-800">{nominee.identityDetails || '—'}</span>
               </div>
             </div>
           </div>
@@ -255,15 +329,19 @@ export function StepReview({ formData = {}, onGoToStep, onSubmit, onPaymentChang
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <span className="text-slate-400 block text-[11px]">Repayment Preference:</span>
-                <span className="font-bold text-slate-800">{shares.repaymentPreference || 'First depositor'}</span>
+                <span className="font-bold text-slate-800">{shares.repaymentPreference || '—'}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Shares Quantity &amp; Value:</span>
-                <span className="font-semibold text-slate-800">{shares.numberOfShares || 10} Shares (₹ {shares.allocatedShareValue || 500})</span>
+                <span className="font-semibold text-slate-800">
+                  {shares.allocatedShareValue !== undefined
+                    ? `${shares.numberOfShares || 0} Shares (₹ ${shares.allocatedShareValue})`
+                    : '—'}
+                </span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">TDS Status:</span>
-                <span className="font-extrabold text-emerald-700">{shares.tdsOption || 'No (Form 15G/15H Enclosed)'}</span>
+                <span className="font-extrabold text-emerald-700">{shares.tdsOption || '—'}</span>
               </div>
             </div>
           </div>
@@ -288,18 +366,19 @@ export function StepReview({ formData = {}, onGoToStep, onSubmit, onPaymentChang
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
               <div>
                 <span className="text-slate-400 block text-[11px]">Primary Govt ID Proof:</span>
-                <span className="font-semibold text-emerald-700 flex items-center gap-1 mt-0.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> {documents.idProofType || 'Aadhaar Card'} {documents.idProofNumber ? `(${documents.idProofNumber})` : ''}
-                </span>
+                {hasPrimaryIdProof ? (
+                  <span className="font-semibold text-emerald-700 flex items-center gap-1 mt-0.5">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {documents.idProofType || 'ID Proof'} {documents.idProofNumber ? `(${documents.idProofNumber})` : ''}
+                  </span>
+                ) : (
+                  <span className="font-semibold text-slate-500 block mt-0.5">—</span>
+                )}
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Attachments Uploaded:</span>
-                <span className={`font-semibold flex items-center gap-1 mt-0.5 ${[documents.doc1_photo, documents.doc2_govId, documents.doc3_eduCert, documents.doc4_birthCert, documents.doc5_utility].filter(Boolean).length === 5
-                    ? 'text-emerald-700'
-                    : 'text-amber-700'
-                  }`}>
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  {[documents.doc1_photo, documents.doc2_govId, documents.doc3_eduCert, documents.doc4_birthCert, documents.doc5_utility].filter(Boolean).length} of 5 KYC Documents Attached
+                <span className={`font-semibold flex items-center gap-1 mt-0.5 ${uploadedDocsCount > 0 ? 'text-emerald-700' : 'text-slate-500'}`}>
+                  {uploadedDocsCount > 0 && <CheckCircle2 className="w-3.5 h-3.5" />}
+                  {uploadedDocsCount} of 7 KYC Documents Attached
                 </span>
               </div>
             </div>
@@ -325,11 +404,19 @@ export function StepReview({ formData = {}, onGoToStep, onSubmit, onPaymentChang
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-slate-400 block text-[11px]">Witness 1:</span>
-                <span className="font-semibold text-slate-800">{witness.witness1Name || 'Subhasish Dash'} ({witness.witness1Mobile || '9437012345'})</span>
+                <span className="font-semibold text-slate-800">
+                  {witness.witness1Name
+                    ? `${witness.witness1Name}${witness.witness1Mobile ? ` (${witness.witness1Mobile})` : ''}`
+                    : '—'}
+                </span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Witness 2:</span>
-                <span className="font-semibold text-slate-800">{witness.witness2Name || 'Manas Ranjan Sahoo'} ({witness.witness2Mobile || '9861122334'})</span>
+                <span className="font-semibold text-slate-800">
+                  {witness.witness2Name
+                    ? `${witness.witness2Name}${witness.witness2Mobile ? ` (${witness.witness2Mobile})` : ''}`
+                    : '—'}
+                </span>
               </div>
             </div>
           </div>

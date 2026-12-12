@@ -44,82 +44,9 @@ export function AvailableLoans() {
       const data = await fetchAvailableLoansApi(token);
       setLoans(data);
     } catch (err) {
-      console.warn('Backend available-loans fetch failed, using fallback schemes:', err.message);
-      setLoans([
-        {
-          id: 'member-loan-tier-1',
-          title: 'First Member Term Loan',
-          badge: 'FIRST LOAN OFFER',
-          tier: 'Tier 1 (First Member Loan)',
-          amount: 10000,
-          formattedAmount: '₹10,000',
-          interestRate: '1% / Month',
-          interestRateValue: 1,
-          repaymentPeriod: '3, 6, or 9 Months',
-          tenureMonths: 3,
-          status: 'available',
-          isLocked: false,
-          category: 'Statutory Member Privilege',
-          description:
-            'Exclusive introductory loan facility of ₹10,000 designed for approved statutory members of New Utkal Finance Ltd.',
-          eligibilityConditions: [
-            'Approved statutory membership of New Utkal Finance Ltd.',
-            'Active membership status with verified share capital contribution',
-            'Completed KYC verification (Aadhaar Card, PAN Card, Photo and Signature on record)',
-            'No delinquent or outstanding prior dues',
-          ],
-          repaymentGuidelines: [
-            'Client interest policy: 1% / Month (Reducing Balance)',
-            'Repayment timeline: Select 3 Months, 6 Months, or 9 Months tenure',
-            'Approval & Disbursement: Loan evaluation, approval, and funds disbursement operate as separate formal stages',
-            'Progression rule: The next loan tier is unlocked only after this first loan is fully repaid and verified',
-          ],
-        },
-        {
-          id: 'member-loan-tier-2',
-          title: 'Tier 2 Member Expansion Loan',
-          badge: 'LOCKED TIER',
-          tier: 'Tier 2',
-          amount: 25000,
-          formattedAmount: '₹25,000',
-          interestRate: '1% / Month',
-          interestRateValue: 1,
-          repaymentPeriod: 'Within 3 - 6 Months',
-          tenureMonths: 6,
-          status: 'locked',
-          isLocked: true,
-          category: 'Statutory Member Privilege',
-          description: 'Higher credit tier unlocked exclusively for members with flawless repayment records.',
-          lockReason:
-            'Unlocked only after your first loan of ₹10,000 has been fully repaid and verified.',
-          eligibilityConditions: [
-            '100% timely repayment of First Member Loan (₹10,000)',
-            'Ledger and audit reconciliation completed by branch administrator',
-          ],
-        },
-        {
-          id: 'member-loan-tier-3',
-          title: 'Tier 3 Business & Personal Growth Loan',
-          badge: 'LOCKED TIER',
-          tier: 'Tier 3',
-          amount: 50000,
-          formattedAmount: '₹50,000',
-          interestRate: '1% / Month',
-          interestRateValue: 1,
-          repaymentPeriod: 'Within 6 - 12 Months',
-          tenureMonths: 12,
-          status: 'locked',
-          isLocked: true,
-          category: 'Statutory Member Privilege',
-          description: 'Advanced credit tier for long-standing cooperative members.',
-          lockReason:
-            'Unlocked only upon successful completion and verification of Tier 1 and Tier 2 loans.',
-          eligibilityConditions: [
-            'Completion of Tier 1 & Tier 2 repayment cycles',
-            'Minimum 6 months active cooperative membership',
-          ],
-        },
-      ]);
+      console.warn('Backend available-loans fetch failed:', err.message);
+      setError(err.message || 'Unable to retrieve available loan offerings from server.');
+      setLoans([]);
     } finally {
       setLoading(false);
     }
