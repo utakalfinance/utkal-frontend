@@ -12,7 +12,7 @@ import { StepWitness } from './StepWitness';
 import { StepDeclaration } from './StepDeclaration';
 import { StepReview } from './StepReview';
 import { SubmissionSuccess } from './SubmissionSuccess';
-import { DEMO_QUICKFILL_DATA } from '../../data/registrationOptions';
+import { BRANCH_OPTIONS, DEMO_QUICKFILL_DATA } from '../../data/registrationOptions';
 import { validateEmail, validatePhone } from '../../utils/validators';
 import { saveApplication } from '../../utils/storage';
 import { uploadDocumentsApi, createApplicationApi } from '../../services/applicationService';
@@ -80,6 +80,7 @@ export function RegistrationWizard({ activeStep = 1, onQuickFillTrigger }) {
       membershipType: 'Associate Member',
       membershipAmount: '200',
       preferredCommunication: 'Both',
+      assignedBranch: BRANCH_OPTIONS[0],
       referralCode: urlReferral,
     },
     nominee: {

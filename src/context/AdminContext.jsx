@@ -240,7 +240,7 @@ function normalizeApplication(app) {
     state: a.state || app.state || 'Odisha',
     pincode: a.pincode || app.pincode || '',
     sameAsResidential: a.sameAsResidential !== false,
-    branch: a.district ? `${a.district} Branch` : app.branch || 'Bhubaneswar HQ (Nayapalli, IRC Village)',
+    branch: m.branch || app.branch || '',
     introducer: app.introducer || '',
     nomineeName: n.fullName || app.nomineeName || '',
     nomineeRel: n.relationship || app.nomineeRel || '',
