@@ -48,13 +48,23 @@ export function MemberMembership() {
     memberDetails?.status === 'correction_required' ||
     application?.correctionRequested === true;
 
-  const m = application?.membershipDetails || {};
+  const m = application?.membershipDetails || memberDetails?.membershipDetails || {};
   const membershipType = m.membershipType || application?.membershipType || memberDetails?.membershipType || 'Associate Member';
-  const membershipAmount = m.membershipAmount ? `₹${m.membershipAmount}` : '₹200';
-  const numberOfShares = m.numberOfShares ? String(m.numberOfShares) : '10';
-  const shareValue = m.shareValue ? `₹${m.shareValue}` : '₹10';
-  const processingFee = m.processingFee ? `₹${m.processingFee}` : '₹100';
-  const totalContribution = m.totalContribution ? `₹${m.totalContribution}` : '₹200';
+  const membershipAmount = m.membershipAmount
+    ? `₹${Number(m.membershipAmount).toLocaleString('en-IN')}`
+    : (isApproved ? '₹100' : '—');
+  const numberOfShares = m.numberOfShares
+    ? String(m.numberOfShares)
+    : (isApproved ? '10' : '0');
+  const shareValue = m.shareValue
+    ? `₹${Number(m.shareValue).toLocaleString('en-IN')}`
+    : (isApproved ? '₹10' : '—');
+  const processingFee = m.processingFee
+    ? `₹${Number(m.processingFee).toLocaleString('en-IN')}`
+    : (isApproved ? '₹100' : '—');
+  const totalContribution = m.totalContribution
+    ? `₹${Number(m.totalContribution).toLocaleString('en-IN')}`
+    : (isApproved ? '₹200' : '—');
 
   const joiningDate = application?.reviewedAt
     ? new Date(application.reviewedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -76,7 +86,7 @@ export function MemberMembership() {
     { name: 'Address Proof', type: docs.addressProofType || 'Residential Proof', uploaded: Boolean(docs.addressProofUrl || docs.addressProof) },
     { name: 'Photograph', type: 'Passport Photo', uploaded: Boolean(docs.photoUrl || docs.photo || docs.doc1_photo) },
     { name: 'Signature', type: 'Specimen Signature', uploaded: Boolean(docs.signatureUrl || docs.signature) },
-    { name: 'Share Contribution Receipt', type: '₹200 Membership QR Fee', uploaded: Boolean(docs.paymentReceiptUrl || isApproved) },
+    { name: 'Share Contribution Receipt', type: 'Share Allotment Receipt', uploaded: Boolean(docs.paymentReceiptUrl || isApproved) },
   ];
 
   const membershipFields = [

@@ -135,13 +135,7 @@ export function Applications() {
     return isPending && (hasReceipt || payStatus === 'pending' || payStatus === 'unverified');
   }).length;
 
-  const pendingDocsCount = applications.filter((a) => {
-    const s = (a.status || '').toLowerCase();
-    const isCorrection = s === 'correction required' || s === 'correction_required';
-    const hasMissingDocs = !a.idProofUrl || !a.photoUrl || !a.signatureUrl;
-    return isCorrection || (s === 'pending' && hasMissingDocs);
-  }).length;
-  const pendingKycCount = pendingDocsCount;
+
 
   const approvedCount = applications.filter((a) => (a.status || '').toLowerCase() === 'approved').length;
   const rejectedCount = applications.filter((a) => (a.status || '').toLowerCase() === 'rejected').length;
@@ -161,10 +155,6 @@ export function Applications() {
       const payStatus = (app.paymentDetails?.paymentStatus || app.paymentStatus || '').toLowerCase();
       const hasReceipt = Boolean(app.paymentReceiptUrl || app.paymentDetails?.receiptUrl);
       matchesStatus = (currentStatusLower === 'pending' || currentStatusLower === 'submitted') && (hasReceipt || payStatus === 'pending');
-    } else if (filterStatus === 'PendingDocs') {
-      const isCorrection = currentStatusLower === 'correction required' || currentStatusLower === 'correction_required';
-      const hasMissingDocs = !app.idProofUrl || !app.photoUrl || !app.signatureUrl;
-      matchesStatus = isCorrection || (currentStatusLower === 'pending' && hasMissingDocs);
     } else if (filterStatus === 'Approved') {
       matchesStatus = currentStatusLower === 'approved';
     } else if (filterStatus === 'Rejected') {
@@ -614,8 +604,8 @@ export function Applications() {
         </button>
       </div>
 
-      {/* 5 SUMMARY STAT CARDS GRID (CLICKABLE FILTERS) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      {/* 4 SUMMARY STAT CARDS GRID (CLICKABLE FILTERS) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* CARD 1: TOTAL APPLICATIONS */}
         <div
           onClick={() => setFilterStatus('All')}
@@ -650,23 +640,7 @@ export function Applications() {
           <p className="text-[11px] text-amber-700 font-medium">Awaiting decision</p>
         </div>
 
-        {/* CARD 3: PENDING KYC CHECK */}
-        <div
-          onClick={() => setFilterStatus('PendingDocs')}
-          className={`rounded-2xl border p-4 shadow-xs text-left space-y-1 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${filterStatus === 'PendingDocs'
-              ? 'bg-indigo-100/60 border-indigo-400 ring-2 ring-indigo-500 shadow-md'
-              : 'bg-indigo-50/30 border-indigo-200'
-            }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-extrabold tracking-wider uppercase text-indigo-700">
-              PENDING KYC CHECK
-            </span>
-            {filterStatus === 'PendingDocs' && <span className="w-2 h-2 rounded-full bg-indigo-600 animate-pulse" />}
-          </div>
-          <div className="text-2xl font-black text-indigo-900 font-mono">{pendingDocsCount}</div>
-          <p className="text-[11px] text-indigo-600 font-medium">Unverified document cards</p>
-        </div>
+
 
         {/* CARD 4: APPROVED MEMBERS */}
         <div
@@ -752,19 +726,7 @@ export function Applications() {
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setFilterStatus('PendingDocs')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${filterStatus === 'PendingDocs'
-                  ? 'bg-[#0b1c3d] text-white shadow-xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                }`}
-            >
-              <span>Pending Docs</span>
-              <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono ${filterStatus === 'PendingDocs' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-800'}`}>
-                {pendingDocsCount}
-              </span>
-            </button>
+
 
             <button
               type="button"

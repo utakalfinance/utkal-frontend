@@ -8,7 +8,7 @@ import { ErrorBoundary } from '../../components/common/ErrorBoundary';
 import { getDistrictsApi } from '../../services/districtService';
 
 export function Members() {
-  const { members, applications, updateMemberStatus, updateApplication } = useAdmin();
+  const { members, applications, updateMemberStatus, updateApplication, refreshData } = useAdmin();
   const [search, setSearch] = useState('');
   const [filterClass, setFilterClass] = useState('All'); // 'All' | 'Associate' | 'Regular'
   const [filterStatus, setFilterStatus] = useState('All');
@@ -16,6 +16,12 @@ export function Members() {
   const [districtsList, setDistrictsList] = useState([]);
   const [editingApp, setEditingApp] = useState(null);
   const [successMessage, setSuccessMessage] = useState('');
+
+  useEffect(() => {
+    if (typeof refreshData === 'function') {
+      refreshData(true);
+    }
+  }, [refreshData]);
 
   const associateMembersCount = members.filter(
     (m) => m.role === 'associate' || m.isAssociate === true

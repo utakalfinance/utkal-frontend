@@ -22,7 +22,7 @@ export function StepAccount({ data = {}, errors = {}, onChange }) {
           <FormSelect
             label="Assigned Branch"
             name="assignedBranch"
-            value={data.assignedBranch || 'Bhubaneswar HQ (Nayapalli, Khurda)'}
+            value={data.assignedBranch || ''}
             onChange={(e) => onChange('assignedBranch', e.target.value)}
             options={BRANCH_OPTIONS}
             error={errors.assignedBranch}
@@ -32,7 +32,7 @@ export function StepAccount({ data = {}, errors = {}, onChange }) {
           <FormSelect
             label="Associate Agent Code"
             name="agentCode"
-            value={data.agentCode || 'Pradeep Kumar Jena (UTK-AS01)'}
+            value={data.agentCode || ''}
             onChange={(e) => onChange('agentCode', e.target.value)}
             options={AGENT_OPTIONS}
             error={errors.agentCode}

@@ -94,7 +94,7 @@ export function EmiSchedule() {
     }
   };
 
-  const totalPayable = Number(scheduleData.totalPayableAmount || 10000);
+  const totalPayable = Number(scheduleData.totalPayableAmount || 0);
   const totalPaid = Number(scheduleData.totalPaidAmount || 0);
   const remainingBalance =
     scheduleData.outstandingBalance !== undefined
@@ -213,7 +213,7 @@ export function EmiSchedule() {
                     </span>
                   </div>
                   <p className="text-xs text-blue-200/90 leading-relaxed">
-                    Installments are scheduled under the <strong>{scheduleData.interestRate || '1% / Month'}</strong> Reducing Balance method. 
+                    Installments are scheduled under the <strong>{scheduleData.interestRate || '—'}</strong> Reducing Balance method. 
                     Timely installment settlements elevate your credit score and unlock higher statutory credit tiers.
                   </p>
                 </div>
@@ -262,7 +262,7 @@ export function EmiSchedule() {
                 1. Approved Amount
               </span>
               <span className="text-lg font-black text-slate-900 block truncate">
-                ₹{Number(scheduleData.loanAmount || 10000).toLocaleString('en-IN')}
+                ₹{Number(scheduleData.loanAmount || 0).toLocaleString('en-IN')}
               </span>
               <span className="text-[10px] text-slate-400 block truncate">Sanctioned Principal</span>
             </div>
@@ -273,7 +273,7 @@ export function EmiSchedule() {
                 2. Interest Rate
               </span>
               <span className="text-sm font-black text-blue-700 block truncate">
-                {scheduleData.interestRate || '1% / Month'}
+                {scheduleData.interestRate || '—'}
               </span>
               <span className="text-[10px] text-emerald-700 font-bold block truncate">
                 Reducing Balance
@@ -286,7 +286,7 @@ export function EmiSchedule() {
                 3. Selected Tenure
               </span>
               <span className="text-lg font-black text-slate-900 block truncate">
-                {scheduleData.repaymentTenure || '3 Months'}
+                {scheduleData.repaymentTenure || '—'}
               </span>
               <span className="text-[10px] text-slate-400 block truncate">Repayment Term</span>
             </div>
@@ -334,7 +334,7 @@ export function EmiSchedule() {
                   Statutory EMI Installment Schedule
                 </h4>
                 <p className="text-[11px] text-slate-500 font-mono">
-                  Facility ID: <strong>{scheduleData.loanId || 'NUF-LOAN-PENDING'}</strong> • Application: {scheduleData.applicationId}
+                  Facility ID: <strong>{scheduleData.loanId || '—'}</strong> • Application: {scheduleData.applicationId || '—'}
                 </p>
               </div>
 

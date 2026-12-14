@@ -47,7 +47,7 @@ export function StepNominee({ data = {}, errors = {}, onChange }) {
           <FormSelect
             label="Nominee Title"
             name="title"
-            value={data.title || 'Mrs.'}
+            value={data.title || ''}
             onChange={(e) => onChange('title', e.target.value)}
             options={TITLE_OPTIONS}
             error={errors.title}
@@ -85,7 +85,7 @@ export function StepNominee({ data = {}, errors = {}, onChange }) {
           <FormSelect
             label="Relationship with Member"
             name="relationship"
-            value={data.relationship || 'Spouse'}
+            value={data.relationship || ''}
             onChange={(e) => onChange('relationship', e.target.value)}
             options={NOMINEE_RELATIONSHIP_OPTIONS}
             error={errors.relationship}
@@ -116,7 +116,7 @@ export function StepNominee({ data = {}, errors = {}, onChange }) {
               onChange('age', val);
               onChange('isMinor', parseInt(val, 10) < 18);
             }}
-            placeholder="32"
+            placeholder="Age in years"
             error={errors.age}
           />
 
