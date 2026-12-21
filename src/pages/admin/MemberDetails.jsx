@@ -22,13 +22,14 @@ import {
 import { useAdmin } from '../../context/AdminContext';
 import { MemberDetailsCard } from '../../components/admin/MemberDetailsCard';
 import { MemberStatusBadge } from '../../components/admin/MemberStatusBadge';
+import { MembershipCertificateBar } from '../../components/admin/MembershipCertificateBar';
 import { ZoomableImageViewer } from '../../components/common/ZoomableImageViewer';
 import { getBackendAssetUrl as getFileUrl } from '../../config/env';
 
 export function MemberDetails() {
   const { memberId } = useParams();
   const navigate = useNavigate();
-  const { members, applications, updateMemberStatus } = useAdmin();
+  const { members, applications, updateMemberStatus, resendCertificate } = useAdmin();
   const [noticeMessage, setNoticeMessage] = useState('');
   const [selectedPreviewDoc, setSelectedPreviewDoc] = useState(null);
 
@@ -190,48 +191,55 @@ export function MemberDetails() {
   return (
     <div className="space-y-6 text-left animate-fade-in pb-12">
       {/* BACK BUTTON & TOP BAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => navigate('/admin-dashboard/members')}
-            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer border border-slate-200"
+            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer border border-slate-200 shrink-0"
             title="Back to Members List"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
 
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight">Member Profile</h1>
+              <h1 className="text-2xl font-black text-slate-900 tracking-tight whitespace-nowrap">Member Profile</h1>
               <MemberStatusBadge status={currentStatus} />
               {(m?.isAssociate || m?.role === 'associate' || targetData?.role === 'associate') ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-300">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-300 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                   Associate Member
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 whitespace-nowrap">
                   Regular Member
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 font-mono mt-0.5">
-              Member ID: <strong className="text-slate-900">{currentMemberId}</strong> • Application ID:{' '}
-              <strong className="text-blue-700">{currentAppId}</strong> • Enrolled: {joiningDate}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 font-mono mt-1">
+              <span className="whitespace-nowrap">
+                Member ID: <strong className="text-slate-900">{currentMemberId}</strong>
+              </span>
+              <span className="text-slate-300" aria-hidden="true">•</span>
+              <span className="whitespace-nowrap">
+                Application ID: <strong className="text-blue-700">{currentAppId}</strong>
+              </span>
+              <span className="text-slate-300" aria-hidden="true">•</span>
+              <span className="whitespace-nowrap">Enrolled: {joiningDate}</span>
+            </div>
           </div>
         </div>
 
         {/* TOP ACTION TOOLBAR */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
           {/* VIEW ORIGINAL APPLICATION */}
           <button
             type="button"
             onClick={() => navigate(`/admin-dashboard/applications/${currentAppId}`)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors border border-slate-300 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors border border-slate-300 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <ExternalLink className="w-4 h-4 text-blue-700" />
+            <ExternalLink className="w-3.5 h-3.5 text-blue-700 shrink-0" />
             <span>View Original Application</span>
           </button>
 
@@ -239,7 +247,7 @@ export function MemberDetails() {
           <button
             type="button"
             onClick={() => handleToggleStatus(currentStatus === 'Active' ? 'Inactive' : 'Active')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               currentStatus === 'Active'
                 ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
                 : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
@@ -247,12 +255,12 @@ export function MemberDetails() {
           >
             {currentStatus === 'Active' ? (
               <>
-                <UserX className="w-4 h-4" />
+                <UserX className="w-3.5 h-3.5 shrink-0" />
                 <span>Deactivate Member</span>
               </>
             ) : (
               <>
-                <UserCheck className="w-4 h-4" />
+                <UserCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>Activate Member</span>
               </>
             )}
@@ -266,6 +274,14 @@ export function MemberDetails() {
           <span>{noticeMessage}</span>
         </div>
       )}
+
+      {/* MEMBERSHIP CERTIFICATE ACTIONS (PRINT / DOWNLOAD / RESEND EMAIL) */}
+      <MembershipCertificateBar
+        targetId={app?._id || targetData.applicationId || currentMemberId}
+        memberId={currentMemberId}
+        email={c.email || targetData.email || ''}
+        onResend={resendCertificate}
+      />
 
       {/* MEMBER DETAILS SECTIONS GRID */}
       <div className="space-y-5">
@@ -391,6 +407,31 @@ export function MemberDetails() {
 
         {/* 5. ATTACHED STATUTORY DOCUMENTS */}
         <MemberDetailsCard title="Attached Statutory Documents" icon={FileText} sectionNo="Section 05">
+          {(() => {
+            const appDoc = app?.documentDetails || app?.documents || {};
+            const kycPan = app?.pan || app?.personalDetails?.pan || p.pan || targetData.pan || 'Not Provided';
+            const kycIdType = app?.idProofType || appDoc.idProofType || doc.idProofType || 'Aadhaar Card';
+            const kycIdNumber = app?.idProofNumber || appDoc.idProofNumber || doc.idProofNumber || targetData.idProofNumber || 'Not Provided';
+            const kycAddrType = app?.addressProofType || appDoc.addressProofType || doc.addressProofType || 'Aadhaar Card';
+            const kycAddrNumber = app?.addressProofNumber || appDoc.addressProofNumber || doc.addressProofNumber || targetData.addressProofNumber || '';
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs border-b border-slate-100 pb-4 mb-4">
+                <div>
+                  <strong className="block text-[10px] text-slate-400 uppercase">INCOME TAX PAN</strong>
+                  <span className="font-mono font-bold text-amber-600">{kycPan}</span>
+                </div>
+                <div>
+                  <strong className="block text-[10px] text-slate-400 uppercase">PRIMARY ID ({kycIdType})</strong>
+                  <span className="font-mono font-bold text-slate-900">{kycIdNumber}</span>
+                </div>
+                <div>
+                  <strong className="block text-[10px] text-slate-400 uppercase">ADDRESS PROOF ({kycAddrType})</strong>
+                  <span className="font-mono font-bold text-slate-900">{kycAddrNumber || 'Same as Primary ID / N/A'}</span>
+                </div>
+              </div>
+            );
+          })()}
+
           {realDocs.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
               {realDocs.map((d, idx) => {

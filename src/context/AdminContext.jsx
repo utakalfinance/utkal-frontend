@@ -15,6 +15,7 @@ import {
   updateApplicationApi,
   deleteApplicationApi,
   resendCredentialsApi,
+  resendCertificateApi,
 } from '../services/applicationService';
 import {
   getMembersApi,
@@ -188,11 +189,13 @@ function normalizeApplication(app) {
   const sanitizedDocDetails = {
     ...doc,
     idProofType: doc.idProofType || app.idProofType || 'Aadhaar Card',
+    idProofNumber: doc.idProofNumber || app.idProofNumber || '',
     idProofUrl: idProofUrl,
     idProofFile: idProofUrl,
     idProof: idProofUrl,
     doc2_govId: idProofUrl,
     addressProofType: doc.addressProofType || app.addressProofType || 'Aadhaar Card',
+    addressProofNumber: doc.addressProofNumber || app.addressProofNumber || '',
     addressProofUrl: addressProofUrl,
     addressProofFile: addressProofUrl,
     addressProof: addressProofUrl,
@@ -233,6 +236,7 @@ function normalizeApplication(app) {
     category: p.category || app.category || '',
     education: p.education || app.education || '',
     occupation: p.occupation || app.occupation || '',
+    pan: p.pan || p.panNumber || app.pan || app.panNumber || '',
     address1: a.address1 || app.address1 || '',
     address2: a.address2 || app.address2 || '',
     villageTown: a.villageTown || app.villageTown || '',
@@ -251,7 +255,9 @@ function normalizeApplication(app) {
     processingFee: m.processingFee || app.processingFee || 100,
     totalPaid: pay.amount || m.totalContribution || app.totalPaid || 200,
     idProofType: doc.idProofType || app.idProofType || 'Aadhaar Card',
+    idProofNumber: doc.idProofNumber || app.idProofNumber || '',
     addressProofType: doc.addressProofType || app.addressProofType || 'Aadhaar Card',
+    addressProofNumber: doc.addressProofNumber || app.addressProofNumber || '',
     idProofUrl,
     idProofFile: idProofUrl,
     idProof: idProofUrl,
@@ -767,6 +773,20 @@ export const AdminProvider = ({ children }) => {
     return apiResult;
   };
 
+  const resendCertificate = async (idOrMongoId) => {
+    const target = applications.find(
+      (a) =>
+        a._id === idOrMongoId ||
+        a.id === idOrMongoId ||
+        a.applicationId === idOrMongoId ||
+        a.memberId === idOrMongoId
+    );
+    const targetId = target?._id || idOrMongoId;
+    const apiResult = await resendCertificateApi(targetId);
+    await refreshData(true);
+    return apiResult;
+  };
+
   const createNewDeposit = (depositData) => {
     const created = storageAddDeposit(depositData);
     refreshData();
@@ -941,6 +961,7 @@ export const AdminProvider = ({ children }) => {
         deleteApplication,
         updateApplicationStatus,
         resendCredentials,
+        resendCertificate,
         updateMemberStatus,
         createNewDeposit,
         updateDepositRecord,

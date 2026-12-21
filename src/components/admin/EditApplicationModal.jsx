@@ -107,8 +107,10 @@ export function EditApplicationModal({ isOpen, application, onClose, onSave, dis
 
     // Document Details
     idProofType: 'Aadhaar Card',
+    idProofNumber: '',
     idProofUrl: '',
     addressProofType: 'Aadhaar Card',
+    addressProofNumber: '',
     addressProofUrl: '',
     photoUrl: '',
     signatureUrl: '',
@@ -315,8 +317,10 @@ export function EditApplicationModal({ isOpen, application, onClose, onSave, dis
 
         // Documents
         idProofType: d.idProofType || application.idProofType || 'Aadhaar Card',
+        idProofNumber: d.idProofNumber || application.idProofNumber || '',
         idProofUrl: idProofVal,
         addressProofType: d.addressProofType || application.addressProofType || 'Aadhaar Card',
+        addressProofNumber: d.addressProofNumber || application.addressProofNumber || '',
         addressProofUrl: addrProofVal,
         photoUrl: photoVal,
         signatureUrl: sigVal,
@@ -558,11 +562,13 @@ export function EditApplicationModal({ isOpen, application, onClose, onSave, dis
 
       const documentPayload = {
         idProofType: formData.idProofType,
+        idProofNumber: (formData.idProofNumber || '').trim(),
         idProofUrl: formData.idProofUrl,
         idProof: formData.idProofUrl,
         idProofFile: formData.idProofUrl,
         doc2_govId: formData.idProofUrl,
         addressProofType: formData.addressProofType,
+        addressProofNumber: (formData.addressProofNumber || '').trim(),
         addressProofUrl: formData.addressProofUrl,
         addressProof: formData.addressProofUrl,
         addressProofFile: formData.addressProofUrl,
@@ -624,9 +630,11 @@ export function EditApplicationModal({ isOpen, application, onClose, onSave, dis
         idProof: formData.idProofUrl,
         doc2_govId: formData.idProofUrl,
         idProofType: formData.idProofType,
+        idProofNumber: (formData.idProofNumber || '').trim(),
         addressProofUrl: formData.addressProofUrl,
         addressProof: formData.addressProofUrl,
         addressProofType: formData.addressProofType,
+        addressProofNumber: (formData.addressProofNumber || '').trim(),
         photoUrl: formData.photoUrl,
         photo: formData.photoUrl,
         doc1_photo: formData.photoUrl,
@@ -1590,6 +1598,33 @@ export function EditApplicationModal({ isOpen, application, onClose, onSave, dis
                 <span className="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
                   Review &amp; Replace Files
                 </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Primary ID Proof Number ({formData.idProofType || 'Aadhaar Card'})
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.idProofNumber || ''}
+                    onChange={(e) => handleChange('idProofNumber', e.target.value)}
+                    placeholder="e.g. 1234 5678 9012 or ABCDE1234F"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Address Proof Number ({formData.addressProofType || 'Aadhaar Card'})
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.addressProofNumber || ''}
+                    onChange={(e) => handleChange('addressProofNumber', e.target.value)}
+                    placeholder="Optional if same as Primary ID"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

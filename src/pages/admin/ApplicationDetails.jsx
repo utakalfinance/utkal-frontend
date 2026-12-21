@@ -39,6 +39,7 @@ import { ErrorBoundary } from '../../components/common/ErrorBoundary';
 import { EditApplicationModal } from '../../components/admin/EditApplicationModal';
 import { PaymentReceiptModal } from '../../components/admin/PaymentReceiptModal';
 import { ApplicationDossierPdfModal } from '../../components/admin/ApplicationDossierPdfModal';
+import { MembershipCertificateBar } from '../../components/admin/MembershipCertificateBar';
 import { ZoomableImageViewer } from '../../components/common/ZoomableImageViewer';
 import { getBackendAssetUrl } from '../../config/env';
 import indusIndQr from '../../assets/image copy 23.png';
@@ -46,7 +47,7 @@ import indusIndQr from '../../assets/image copy 23.png';
 export function ApplicationDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { applications, updateApplicationStatus, updateApplication, deleteApplication, resendCredentials, markApplicationAsSeen, refreshData } = useAdmin();
+  const { applications, updateApplicationStatus, updateApplication, deleteApplication, resendCredentials, resendCertificate, markApplicationAsSeen, refreshData } = useAdmin();
 
   const [message, setMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -367,6 +368,22 @@ export function ApplicationDetails() {
         </div>
       )}
 
+      {errorMessage && (
+        <div className="bg-rose-50 border border-rose-200 text-rose-800 p-3 rounded-xl text-xs font-bold flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-rose-600" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {app.status?.toLowerCase() === 'approved' && app.memberId && (
+        <MembershipCertificateBar
+          targetId={app._id || app.id || app.memberId}
+          memberId={app.memberId}
+          email={app.contactDetails?.email || app.email || ''}
+          onResend={resendCertificate}
+        />
+      )}
+
       {/* 9 STATUTORY SECTIONS GRID */}
       <div className="space-y-5">
         {/* SECTION 1: PERSONAL DETAILS */}
@@ -404,7 +421,7 @@ export function ApplicationDetails() {
               <div><strong className="block text-[10px] text-slate-400 uppercase">PRIMARY MOBILE</strong><span className="font-mono font-bold text-slate-900">{app.mobile ? `+91 ${app.mobile}` : '—'}</span></div>
               <div><strong className="block text-[10px] text-slate-400 uppercase">ALTERNATE CONTACT</strong><span className="font-mono text-slate-700">{app.altMobile ? `+91 ${app.altMobile}` : '—'}</span></div>
               <div><strong className="block text-[10px] text-slate-400 uppercase">REGISTERED EMAIL</strong><span className="font-mono font-bold text-slate-900 truncate block">{app.email || '—'}</span></div>
-              <div><strong className="block text-[10px] text-slate-400 uppercase">INCOME TAX PAN</strong><span className="font-mono font-bold text-amber-600">{app.pan || app.documentDetails?.idProofNumber || 'Not Provided'}</span></div>
+              <div><strong className="block text-[10px] text-slate-400 uppercase">INCOME TAX PAN</strong><span className="font-mono font-bold text-amber-600">{app.pan || app.personalDetails?.pan || ((app.idProofType || app.documentDetails?.idProofType) === 'PAN Card' ? (app.idProofNumber || app.documentDetails?.idProofNumber) : '') || 'Not Provided'}</span></div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -501,9 +518,10 @@ export function ApplicationDetails() {
           </div>
 
           <div className="p-5 space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs border-b border-slate-100 pb-4">
-              <div><strong className="block text-[10px] text-slate-400 uppercase">PRIMARY ID PROOF TYPE</strong><span className="font-bold text-slate-900">{app.idProofType || 'Aadhaar Card'}</span></div>
-              <div><strong className="block text-[10px] text-slate-400 uppercase">ADDRESS PROOF TYPE</strong><span className="font-bold text-slate-900">{app.addressProofType || 'Aadhaar Card'}</span></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs border-b border-slate-100 pb-4">
+              <div><strong className="block text-[10px] text-slate-400 uppercase">PRIMARY ID PROOF TYPE</strong><span className="font-bold text-slate-900">{app.idProofType || app.documentDetails?.idProofType || 'Aadhaar Card'}</span></div>
+              <div><strong className="block text-[10px] text-slate-400 uppercase">ID PROOF NUMBER</strong><span className="font-mono font-bold text-slate-900">{app.idProofNumber || app.documentDetails?.idProofNumber || 'Not Provided'}</span></div>
+              <div><strong className="block text-[10px] text-slate-400 uppercase">ADDRESS PROOF TYPE &amp; NO.</strong><span className="font-bold text-slate-900">{app.addressProofType || app.documentDetails?.addressProofType || 'Aadhaar Card'}{(app.addressProofNumber || app.documentDetails?.addressProofNumber) ? ` • ${app.addressProofNumber || app.documentDetails?.addressProofNumber}` : ''}</span></div>
               <div><strong className="block text-[10px] text-slate-400 uppercase">DIGITAL ARCHIVE STATUS</strong><span className="font-bold text-emerald-700">Verified &amp; Cloud Archived</span></div>
             </div>
 
